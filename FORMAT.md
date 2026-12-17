@@ -10,7 +10,8 @@ of it is wrong, so it is worth getting right rather than nearly right.
 { "format": "ptb.drill/1", "title": "...", "field": "11-a-side", "phases": [ ... ] }
 ```
 
-Every drill needs `format`, `title`, `field` and at least one phase.
+Every drill needs `format`, `title`, `field` and at least one phase. `colors` is optional;
+see below.
 
 ## Limits
 
@@ -109,10 +110,46 @@ later `ball` puts the ball back.
 side it came from; one about to be played sits toward whoever gets it next; one being carried sits
 ahead of the run. Nothing to write - it follows from the phases either side.
 
+## Colours, if the drill cares
+
+By default a drill arrives in whatever colours the receiving coach has set, which is usually right:
+his players know what his board looks like. A drill that depends on colour - a shadow-play where one
+team must be visibly the dark shirts, a pressing drill narrated as "the blues step up" - can say so,
+and then it is true on everybody's board.
+
+```json
+"colors": { "home": "blue", "away": "white", "homeGK": "yellow", "pitch": "dark" }
+```
+
+Every key is optional, and anything left out stays as the coach has it. Set only what the drill
+actually relies on: taking over all four shirts to no purpose just overrides a choice he made on
+purpose.
+
+The colours are names from the list below, never hex. The app offers the coach these same names and
+nothing else, so a drill sending `#3b7a57` would paint a board he could not reproduce or get back
+to - the code is rejected rather than approximated.
+
+`pitch` sets the grass and the surround together, as a pair, because they are a pair on the board:
+on a seven-a-side court the surround is deliberately a different colour from the playing surface, and
+overriding one without the other leaves a seam.
+
+**`pitch` only applies on `7-a-side`, `futsal`.** A full-size pitch is green because
+football's own Law 1 says so, so the app draws one green whatever a drill asks for, and setting
+`pitch` on a `11-a-side` or `9-a-side` drill does nothing. The checker warns rather than
+refusing: the shirts a drill sets still apply. Futsal's Law 1 governs the material and says nothing
+about colour, which is why the choice exists at all.
+
+**Once a drill declares a colour, naming it is fair.** "The blues step up", "mark the white
+number nine" - the drill set them, so the words match the board, exactly as they already do for the
+cones a drill colours itself. A colour the drill has *not* declared must still not be named: see the
+rule in SKILL.md.
+
 ## Other vocabulary
 
 | | |
 |---|---|
+| team colours | `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `black`, `white`, `grey` |
+| pitch colours | `grass`, `dark`, `clay`, `court`, `slate` |
 | cone colours | `orange`, `yellow`, `blue`, `green`, `red` |
 | cone `stand` | `inside`, `outside` |
 | directions for a row | `up`, `down`, `left`, `right` |
@@ -190,6 +227,7 @@ In `examples/`, every one validated when this file was generated.
 | `07-cross-and-finish.json` | Cross and finish, by role | 5 | 1059 |
 | `08-spring-the-trap.json` | Spring the trap on the full back | 6 | 1439 |
 | `09-shift-as-a-unit.json` | Shift as a unit, no ball | 5 | 1075 |
+| `10-play-out-in-white.json` | Play out past the white press | 6 | 1255 |
 
 A QR code holds about 2953 characters, so there is room for far more than these use.
 `make_qr.py` refuses anything that will not fit rather than truncating it.

@@ -101,14 +101,16 @@ read rather than worked around: show it larger, or shorten the narration so the 
 
 `make_qr.py` checks the drill before it encodes it, and writes no code if the app would refuse one.
 It works from `rules.json`, which the app generates from the validator itself, so what it refuses is
-what the phone refuses: unknown place names, a colour outside the palette, a caption over length, a
+what the phone refuses: unknown place names, a colour outside the palette (cone, team or pitch
+alike), a caption over length, a
 ball given to a player who is not on the pitch, a player asked to cover more ground in two seconds
 than anyone can run. The message is the app's own. Fix the JSON and run it again.
 
 It also offers advice, which never stops a code being made: a key it does not recognise (the app
 ignores those rather than rejecting them, so a misspelt `players` renders a phase with nobody in it),
 narration naming an away player by the number on the drill rather than the one on his shirt, a team
-called by a colour, "full pitch" over a drill that uses a corner of one, opposition that never moves.
+called by a colour the drill has not set, "full pitch" over a drill that uses a corner of one,
+opposition that never moves.
 Each of those got through review on a real drill.
 
 What is still not checked is whether the drill is any good. Nothing here can see the board, and the
@@ -195,12 +197,17 @@ defender in the picture do not need telling apart; the two runners whose timing 
 Eight characters is the hard limit and nowhere near tight enough to save you: "Near" and "Far" stay
 legible beside each other where "Target" and "Keeper" do not.
 
-**Never name a team by its colour.** The coach picks the team colours in the app, so a drill that
-says "the blues" is describing a board you cannot see. Out of the box the home team is red and the
-away team is **grey** — the only blue on the pitch is the away goalkeeper — so a guess is usually
-wrong twice over. A drill is written from the home team's point of view, so "ours" and "theirs" read
-naturally and stay true whatever the coach has chosen; numbers work too. Cone colours are different:
-the drill sets those itself, so naming them is telling the truth.
+**Do not name a team by a colour the drill has not set.** The coach picks the team colours in the
+app, so a drill that just says "the blues" is describing a board you cannot see. Out of the box the
+home team is red and the away team is **grey** — the only blue on the pitch is the away goalkeeper —
+so a guess is usually wrong twice over. A drill is written from the home team's point of view, so
+"ours" and "theirs" read naturally and stay true whatever the coach has chosen; numbers work too.
+
+A drill may instead **set** the colours it needs, with a `colors` block (see FORMAT.md) — and then
+naming them is telling the truth, exactly as it already is for cones: the drill set them, so "the
+blues step up" is right on anybody's board. Claim colours when the drill depends on them, as a
+shadow play on a dark pitch does; leave them alone when it does not, because every colour taken over
+is a choice the coach made and lost.
 
 **Describe the ground the drill actually uses.** The board zooms to fit the drill, so a viewer
 watching a 3v3 in a grid never sees the rest of the pitch. A setup line that says "full pitch" over a

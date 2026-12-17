@@ -381,6 +381,57 @@ def check_cones(phase, path, rules, report):
         check_repeat(cone, p, rules, report)
 
 
+def check_colors(script, rules, report):
+    """The colours a drill may impose on the board, if it imposes any.
+
+    Names only, and only the app's own names - the same reason the cone check above refuses hex. The
+    coach's colour picker offers these nine and nothing else, so a drill sending `#3b7a57` would
+    paint a board he cannot reproduce or get back to.
+    """
+    colors = script.get("colors")
+    if colors is None:
+        return
+    if not isinstance(colors, dict):
+        report.error("colors", "Must be an object.")
+        return
+    shirts = ("home", "away", "homeGK", "awayGK")
+    for key in shirts:
+        value = colors.get(key)
+        if value is None:
+            continue
+        if not isinstance(value, str) or value.strip().lower() not in rules["teamColors"]:
+            report.error("colors." + key, "Use one of: %s." % ", ".join(rules["teamColors"]))
+    pitch = colors.get("pitch")
+    if pitch is not None and (
+        not isinstance(pitch, str) or pitch.strip().lower() not in rules["pitchColors"]
+    ):
+        report.error("colors.pitch", "Use one of: %s." % ", ".join(rules["pitchColors"]))
+
+
+def advise_pitch_colour(script, rules, report):
+    """A pitch colour the field type will not use is dropped by the app without a word.
+
+    Football's Law 1 fixes a full-size surface green, so the app draws one green whatever a drill
+    asks for. Warned rather than refused: the rest of the drill is fine, and the colours it sets for
+    the shirts still apply.
+    """
+    allowed = rules.get("pitchColorFields")
+    if not allowed:
+        return
+    colors = script.get("colors")
+    if not isinstance(colors, dict) or colors.get("pitch") is None:
+        return
+    field = script.get("field")
+    if field in allowed:
+        return
+    report.warn(
+        "colors.pitch",
+        'Sets the pitch to "%s", but %s boards are always green - the surface colour of a full-size '
+        "pitch is fixed by the Laws, so the app ignores this. It applies on: %s."
+        % (colors.get("pitch"), field, ", ".join(allowed)),
+    )
+
+
 def check_nets(phase, path, rules, report):
     nets = phase.get("nets")
     if nets is None:
@@ -593,7 +644,8 @@ def advise(script, phases, field, rules, report):
     advise_same_place(phases, field, rules, report)
     advise_player_on_net(phases, field, rules, report)
     advise_away_numbers(phases, rules, report)
-    advise_team_colours(phases, report)
+    advise_team_colours(script, phases, report)
+    advise_pitch_colour(script, rules, report)
     advise_full_pitch(phases, field, rules, report)
     advise_idle_opposition(phases, field, rules, report)
 
@@ -744,20 +796,48 @@ def advise_away_numbers(phases, rules, report):
         )
 
 
-def advise_team_colours(phases, report):
-    """The coach picks the team colours, so a drill naming them describes a board it cannot see."""
+def _declared_colours(script):
+    """The colour words a drill has earned the right to say out loud."""
+    colors = script.get("colors")
+    if not isinstance(colors, dict):
+        return set()
+    said = set()
+    for key in ("home", "away", "homeGK", "awayGK"):
+        value = colors.get(key)
+        if isinstance(value, str):
+            name = value.strip().lower()
+            said.add(name)
+            # The app spells it one way and half the English-speaking world the other
+            if name == "grey":
+                said.add("gray")
+    return said
+
+
+def advise_team_colours(script, phases, report):
+    """A drill naming a colour it has not set describes a board it cannot see.
+
+    A drill that *does* set it is in the clear, and that is the whole point of `colors`: once the
+    drill has claimed blue for the home side, "the blues press" is true on anybody's board. Only an
+    undeclared colour gets the warning - warning about a declared one would tell every drill using
+    the feature off for using it.
+    """
+    declared = _declared_colours(script)
     for index, phase in enumerate(phases):
         for key in ("say", "caption"):
             text = phase.get(key)
             if not isinstance(text, str):
                 continue
             match = TEAM_COLOUR.search(text)
-            if match:
-                report.warn(
-                    "phases[%d].%s" % (index, key),
-                    'Names a team by its colour ("%s"). The coach sets the colours in the app, so '
-                    'say "ours" and "theirs", or use the numbers.' % match.group(0).strip(),
-                )
+            if not match:
+                continue
+            spoken = (match.group(1) or match.group(2) or "").lower()
+            if spoken in declared:
+                continue
+            report.warn(
+                "phases[%d].%s" % (index, key),
+                'Names a team by its colour ("%s"), which the drill does not set. Either declare it '
+                'in `colors`, or say "ours" and "theirs", or use the numbers.' % match.group(0).strip(),
+            )
 
 
 def _bounding_metres(phases, field, rules):
@@ -862,6 +942,8 @@ def check(script, rules, advice=True):
 
     if script.get("title") is not None and not isinstance(script.get("title"), str):
         report.error("title", "Must be a string when present.")
+
+    check_colors(script, rules, report)
 
     phases = script.get("phases")
     if not isinstance(phases, list) or not phases:

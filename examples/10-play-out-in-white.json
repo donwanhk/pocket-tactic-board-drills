@@ -1,0 +1,68 @@
+{
+  "format": "ptb.drill/1",
+  "title": "Play out past the white press",
+  "field": "7-a-side",
+  "colors": {
+    "home": "blue",
+    "away": "white",
+    "homeGK": "yellow",
+    "pitch": "dark"
+  },
+  "phases": [
+    {
+      "role": "setup",
+      "caption": "Blue plays out, white presses",
+      "say": "Playing out past the press. We have set the shirts for this one, because the whole drill is about recognising who is coming and who is free. Blue builds from the keeper, white presses with two. A seven-a-side pitch, one ball, no equipment.",
+      "players": [
+        { "team": "home", "number": 1, "at": [0.5, 0.88], "name": "GK" },
+        { "team": "home", "number": 5, "at": [0.26, 0.74] },
+        { "team": "home", "number": 4, "at": [0.74, 0.74] },
+        { "team": "home", "number": 6, "at": [0.5, 0.56] },
+        { "team": "away", "number": 9, "at": [0.42, 0.62] },
+        { "team": "away", "number": 10, "at": [0.64, 0.5] }
+      ],
+      "ball": { "carriedBy": 1 }
+    },
+    {
+      "role": "instruction",
+      "caption": "Watch which one comes",
+      "say": "The keeper in yellow has it. Two whites are the only opponents on the pitch, and the one nearer the ball is about to commit. Whichever of them comes, the pass goes away from him — that is the whole decision.",
+      "arrows": [
+        { "from": [0.42, 0.62], "to": [0.5, 0.82], "style": "dotted", "color": "yellow" }
+      ]
+    },
+    {
+      "role": "execution",
+      "caption": "White commits, blue goes short",
+      "say": "There he goes. The near white is on the keeper, so the far side opens up — short to the blue five, with the whole of that flank in front of him.",
+      "players": [
+        { "team": "away", "number": 9, "at": [0.48, 0.78] }
+      ],
+      "ball": { "passTo": 5 }
+    },
+    {
+      "role": "execution",
+      "caption": "Second white slides across",
+      "say": "Now the second white slides over to cover. Five does not wait for him — one touch inside to six, who is standing in the ground both whites have just left.",
+      "players": [
+        { "team": "away", "number": 10, "at": [0.4, 0.56] }
+      ],
+      "ball": { "passTo": 6 }
+    },
+    {
+      "role": "execution",
+      "caption": "Through, and the press is beaten",
+      "say": "Six turns out, and both whites are behind the ball. Two passes from the keeper and the press is gone.",
+      "players": [
+        { "team": "home", "number": 6, "at": [0.56, 0.4] }
+      ],
+      "ball": { "carriedBy": 6 }
+    },
+    {
+      "role": "coaching",
+      "at": "middle",
+      "caption": "Coaching points\n- See who commits\n- Pass away from him\n- Turn out, not back",
+      "say": "Coaching points. See which one commits, play away from him, and turn out rather than back as it arrives."
+    }
+  ]
+}

@@ -39,6 +39,28 @@
     "green",
     "red"
   ],
+  "teamColors": [
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "blue",
+    "purple",
+    "black",
+    "white",
+    "grey"
+  ],
+  "pitchColors": [
+    "grass",
+    "dark",
+    "clay",
+    "court",
+    "slate"
+  ],
+  "pitchColorFields": [
+    "7-a-side",
+    "futsal"
+  ],
   "coneStands": [
     "inside",
     "outside"
@@ -277,7 +299,15 @@
       "format",
       "title",
       "field",
+      "colors",
       "phases"
+    ],
+    "colors": [
+      "home",
+      "away",
+      "homeGK",
+      "awayGK",
+      "pitch"
     ],
     "phase": [
       "role",
